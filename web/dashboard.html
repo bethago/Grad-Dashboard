@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Grad-Dashboard</title>
+    <link rel="stylesheet" href="styles.css?v=20260223-10" />
+    <script src="dashboard_state.js?v=20260223-10" defer></script>
+    <script src="dashboard_render.js?v=20260223-10" defer></script>
+    <script src="dashboard_course_manage.js?v=20260223-10" defer></script>
+    <script src="dashboard.js?v=20260223-10" defer></script>
+  </head>
+  <body>
+    <main class="app">
+      <header class="hero slim-hero" id="topHeader" aria-label="프로필">
+        <div class="hero-headline">
+          <p class="eyebrow">수강 내역 대시보드</p>
+          <p class="hero-note" id="statusMessage">상태 파일을 불러오는 중입니다.</p>
+        </div>
+
+        <div class="hero-inline-controls">
+          <label class="hero-control" for="studentIdInput">
+            <span>학번</span>
+            <input id="studentIdInput" name="student_id" type="text" placeholder="예: 20251234" autocomplete="off" />
+          </label>
+          <label class="hero-control" for="degreeTrackInput">
+            <span>학위과정</span>
+            <select id="degreeTrackInput" name="degree_track">
+              <option value="MS">석사과정</option>
+              <option value="PhD">박사과정</option>
+              <option value="MSPhD">석박사과정</option>
+            </select>
+          </label>
+        </div>
+      </header>
+
+      <section class="panel" id="bodyPanel" aria-labelledby="bodyTitle">
+        <div class="section-header section-header-with-actions">
+          <div>
+            <h2 id="bodyTitle">수강 관리</h2>
+            <p>전공/학기 정보를 관리하고, 수강내역 관리 보드에서 과목을 일괄 편집할 수 있습니다.</p>
+          </div>
+          <div class="section-actions" aria-label="관리 액션">
+            <button type="button" class="btn" id="addMajorBtn">전공 관리</button>
+            <button type="button" class="btn" id="addTermBtn">학기 관리</button>
+          </div>
+        </div>
+
+        <div class="management-toolbar" id="managementToolbar" aria-label="수강 관리 툴바">
+          <label class="toolbar-field toolbar-search" for="searchInput">
+            <span>검색 (학수번호/과목명/이수구분)</span>
+            <input id="searchInput" name="search_query" type="search" placeholder="찾으시는 값을 입력하세요" />
+          </label>
+        </div>
+
+        <div id="majorSummaryCards" class="major-summary-grid"></div>
+        <section class="panel sub-panel" id="termManageBoardPanel" aria-labelledby="termManageBoardTitle">
+          <div class="section-header clickable-header" data-action="toggle-terms-board">
+            <h3 id="termManageBoardTitle">수강내역 관리</h3>
+          </div>
+          <div id="termsBoard" class="terms-board"></div>
+        </section>
+        <div id="majorsBoard" class="majors-board"></div>
+      </section>
+
+      <section class="panel" id="tailPanel" aria-labelledby="tailTitle">
+        <div class="section-header">
+          <h2 id="tailTitle">통합 이력</h2>
+          <p id="timelineSummary"></p>
+        </div>
+        <div class="table-wrap">
+          <table class="timeline-table" id="timelineTable">
+            <thead>
+              <tr>
+                <th>학기</th>
+                <th>학수번호</th>
+                <th>교과목명</th>
+                <th>이수구분</th>
+                <th>학점</th>
+                <th>성적</th>
+                <th>연결 전공</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="majorDialog">
+      <form method="dialog" id="majorForm" class="dialog-form">
+        <h3>전공 관리</h3>
+        <div id="majorManageList" class="manage-list"></div>
+        <div class="manage-divider"></div>
+        <h4>전공 추가</h4>
+        <label>
+          <span>전공명</span>
+          <input id="majorNameInput" type="text" />
+        </label>
+        <label>
+          <span>이수 기준 학점</span>
+          <input id="majorMinCreditInput" type="number" min="0" step="0.5" value="0" />
+        </label>
+        <menu>
+          <button value="cancel" class="btn btn-light" type="button" id="cancelMajorBtn">닫기</button>
+          <button value="default" class="btn" type="button" id="createMajorBtn">추가</button>
+        </menu>
+      </form>
+    </dialog>
+
+    <dialog id="termDialog">
+      <form method="dialog" id="termForm" class="dialog-form">
+        <h3>학기 관리</h3>
+        <div id="termManageList" class="manage-list"></div>
+        <div class="manage-divider"></div>
+        <h4>학기 추가</h4>
+        <label>
+          <span>연도</span>
+          <select id="termYearSelect" required>
+            <option value="2025">2025</option>
+            <option value="2026">2026</option>
+            <option value="2027">2027</option>
+            <option value="2028">2028</option>
+            <option value="2029">2029</option>
+            <option value="2030">2030</option>
+          </select>
+        </label>
+        <label>
+          <span>학기</span>
+          <select id="termSemesterSelect" required>
+            <option value="1">1학기</option>
+            <option value="2">2학기</option>
+          </select>
+        </label>
+        <p class="dialog-help">선택값으로 자동 생성: YYYY-1/2</p>
+        <menu>
+          <button value="cancel" class="btn btn-light" type="button" id="cancelTermBtn">닫기</button>
+          <button value="default" class="btn" type="button" id="createTermBtn">추가</button>
+        </menu>
+      </form>
+    </dialog>
+
+    <dialog id="courseDialog">
+      <form method="dialog" id="courseForm" class="dialog-form dialog-course-manage">
+        <h3 id="courseDialogTitle">과목 관리</h3>
+        <input id="courseTermContextInput" type="hidden" value="" />
+
+        <div class="course-manage-head" aria-hidden="true">
+          <span>학수번호</span>
+          <span>교과목명</span>
+          <span>이수구분</span>
+          <span>학점</span>
+          <span>평가방식</span>
+          <span>성적</span>
+          <span>연결된 전공</span>
+          <span>관리</span>
+        </div>
+        <div id="courseManageRows" class="course-manage-rows"></div>
+        <div class="course-manage-tools">
+          <button type="button" class="mini-btn" id="addCourseRowBtn">과목 추가</button>
+        </div>
+        <menu>
+          <button value="cancel" class="btn btn-light" type="button" id="cancelCourseBtn">취소</button>
+          <button value="default" class="btn" type="submit" id="submitCourseBtn">일괄 저장</button>
+        </menu>
+      </form>
+    </dialog>
+  </body>
+</html>

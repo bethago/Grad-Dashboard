@@ -1,0 +1,14 @@
+# --- DO NOT COMMIT: private data ---
+/private/
+
+# --- Python artifacts ---
+__pycache__/
+*.pyc
+.venv/
+dist/
+build/
+*.egg-info/
+
+# --- OS files ---
+.DS_Store
+Thumbs.db
